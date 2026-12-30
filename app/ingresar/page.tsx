@@ -14,7 +14,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const redirectTo = next?.startsWith("/") && !next.startsWith("//") ? next : "/mi-garage";
   return <main className="auth-page">
     <aside className="auth-aside">
-      <Link href="/" className="brand"><span className="brand-mark"><span>R</span><svg viewBox="0 0 22 28" fill="none"><path d="M3 25C10 21 5 17 11 13s5-7 8-10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg></span><span>RUTARG</span></Link>
+      <Link href="/" className="brand" aria-label="ViajAR, inicio"><img src="/images/viajar-logo.png" alt="ViajAR" style={{ height: "44px", width: "auto" }} /></Link>
       <div className="auth-aside-copy"><span className="eyebrow"><Icon name="compass" size={15} /> COMUNIDAD MOTERA ARGENTINA</span><h1>El camino<br />se hace <em>juntos.</em></h1><p>Encontrá una salida cerca, conocé a quienes comparten tu pasión y sumá kilómetros a tu historia.</p></div>
       <div className="auth-aside-foot">MENDOZA · ARGENTINA · 2026</div>
     </aside>

@@ -123,7 +123,7 @@ export function LiveRideControl({ initialSession }: { initialSession: LiveSessio
     const url = `${window.location.origin}/rodando/${session.shareToken}`;
     setNotice("");
     try {
-      if (navigator.share) await navigator.share({ title: "Mi ubicación en RUTARG", text: "Podés seguir mi rodada mientras esté activa.", url });
+      if (navigator.share) await navigator.share({ title: "Mi ubicación en ViajAR", text: "Podés seguir mi rodada mientras esté activa.", url });
       else { await navigator.clipboard.writeText(url); setNotice("Enlace copiado. Compartilo solo con personas de confianza."); }
     } catch (caught) {
       if (!(caught instanceof Error) || caught.name !== "AbortError") setError("No pudimos compartir el enlace. Probá copiándolo desde el botón otra vez.");

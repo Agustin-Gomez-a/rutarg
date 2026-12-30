@@ -56,6 +56,6 @@ export function LiveSharedView({ initialSession, token }: { initialSession: Live
       </> : <div className="live-ended-card"><span className="ended-icon"><Icon name="check" size={22} /></span><h2>La ubicación ya no está disponible.</h2><p>El enlace sigue abierto, pero no muestra coordenadas después de finalizar la rodada.</p></div>}
       {error && <p className="form-error" role="status">{error}</p>}
     </section>
-    <footer className="shared-live-footer"><span>RUTARG · Libertad con red</span><a href="/">Conocé la comunidad <Icon name="arrow" size={14} /></a></footer>
+    <footer className="shared-live-footer"><span>ViajAR · Libertad con red</span><a href="/">Conocé la comunidad <Icon name="arrow" size={14} /></a></footer>
   </main>;
 }

@@ -91,8 +91,8 @@ export function AuthForm({ initialMode = "login", redirectTo = "/mi-garage" }: {
         <div className="field full"><label htmlFor="password">Contraseña</label><input autoComplete={mode === "login" ? "current-password" : "new-password"} id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "login" ? "Tu contraseña" : "Al menos 8 caracteres"} required minLength={8} maxLength={100} /></div>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="button button-red auth-submit" type="submit" disabled={busy}>{busy ? "Un momento…" : mode === "login" ? "Entrar a RUTARG" : "Crear mi cuenta"}<Icon name="arrow" size={17} /></button>
-      <p className="form-legal">Al continuar, aceptás usar RUTARG con respeto y responsabilidad en la ruta.</p>
+      <button className="button button-red auth-submit" type="submit" disabled={busy}>{busy ? "Un momento…" : mode === "login" ? "Entrar a ViajAR" : "Crear mi cuenta"}<Icon name="arrow" size={17} /></button>
+      <p className="form-legal">Al continuar, aceptás usar ViajAR con respeto y responsabilidad en la ruta.</p>
     </form>
     {mode === "login" && <div className="demo-login"><span>Probá la demo</span><div className="demo-accounts">{demoAccounts.map((account) => <button className="demo-account" type="button" key={account.username} disabled={busy} onClick={() => submit(undefined, account)}><strong>{account.name}</strong><small>{account.username} · acceso de prueba</small></button>)}</div></div>}
   </div>;

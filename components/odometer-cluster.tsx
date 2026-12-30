@@ -345,7 +345,7 @@ export function OdometerCluster() {
           </Link>
           <div>
             <div style={{ fontSize: "0.75rem", letterSpacing: "0.14em", color: meta.accent, fontWeight: 800 }}>
-              RUTARG · {meta.brand}
+              ViajAR · {meta.brand}
             </div>
             <div style={{ fontSize: "0.85rem", color: "#9CA3AF" }}>{meta.desc}</div>
           </div>

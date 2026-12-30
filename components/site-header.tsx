@@ -1,46 +1,105 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 
 type User = { name: string; username: string } | null;
 
-function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true"><span>R</span><svg viewBox="0 0 22 28" fill="none"><path d="M3 25C10 21 5 17 11 13s5-7 8-10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /><path d="M7 19h5M10 11h5" stroke="#FAF9F6" strokeWidth="1.4" strokeLinecap="round" /></svg></span>;
-}
-
 export function SiteHeader() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<User>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((data) => setUser(data?.user ?? null)).catch(() => setUser(null));
-  }, []);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => setUser(data?.user ?? null))
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+      rafId = 0;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const closeMenu = () => setMenuOpen(false);
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+
   return (
-    <header className="site-header">
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="header-inner">
-        <Link href="/" className="brand" aria-label="RUTARG, inicio" onClick={closeMenu}>
-          <BrandMark /><span>RUTARG</span>
+        <Link href="/" className="brand header-brand" aria-label="ViajAR, inicio" onClick={closeMenu}>
+          <img src="/images/viajar-logo.png" alt="ViajAR" className="header-logo" />
         </Link>
-        <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
           <Icon name={menuOpen ? "close" : "menu"} size={22} />
         </button>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
-          <Link href="/salidas" onClick={closeMenu}>Salidas</Link>
-          <Link href="/mi-garage/rodar" onClick={closeMenu}>Modo Solo</Link>
-          <Link href="/odometro" onClick={closeMenu}>Odómetro TFT</Link>
+          <Link href="/salidas" className={isActive("/salidas") ? "is-active" : ""} onClick={closeMenu}>
+            Salidas
+          </Link>
+          <Link href="/mi-garage/rodar" className={isActive("/mi-garage/rodar") ? "is-active" : ""} onClick={closeMenu}>
+            Modo Solo
+          </Link>
+          <Link href="/odometro" className={isActive("/odometro") ? "is-active" : ""} onClick={closeMenu}>
+            Odómetro TFT
+          </Link>
           <a href="/#comunidad" onClick={closeMenu}>Comunidad</a>
           <a href="/#seguridad" onClick={closeMenu}>Seguridad</a>
           <a href="/#nosotros" onClick={closeMenu}>La historia</a>
           <div className="nav-actions">
-            {user ? <Link className="button button-outline button-small" href="/mi-garage" onClick={closeMenu}>Mi garage <Icon name="arrowUp" size={15} /></Link> : <Link className="nav-login" href="/ingresar" onClick={closeMenu}>Entrar</Link>}
-            <Link className="button button-dark button-small" href={user ? "/salidas" : "/ingresar?modo=registro"} onClick={closeMenu}>{user ? "Ver salidas" : "Sumarme"}<Icon name="arrow" size={15} /></Link>
+            {user ? (
+              <Link className="button button-small header-garage-btn" href="/mi-garage" onClick={closeMenu}>
+                Mi garage <Icon name="arrowUp" size={15} />
+              </Link>
+            ) : (
+              <Link className="nav-login" href="/ingresar" onClick={closeMenu}>
+                Entrar
+              </Link>
+            )}
+            <Link
+              className="button button-small header-cta-btn"
+              href={user ? "/salidas" : "/ingresar?modo=registro"}
+              onClick={closeMenu}
+            >
+              {user ? "Ver salidas" : "Sumarme"}
+              <Icon name="arrow" size={15} />
+            </Link>
           </div>
         </nav>
       </div>
+      <span
+        className="header-scroll-bar"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${progress})` }}
+      />
     </header>
   );
 }

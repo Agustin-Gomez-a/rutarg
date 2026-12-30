@@ -21,6 +21,7 @@ export function RideCard({ ride, index = 0 }: { ride: Ride; index?: number }) {
 
   return (
     <article className="ride-card">
+      <span className="ride-card-accent" aria-hidden="true" />
       <div className="ride-card-media" aria-hidden="true">
         <img src={hoverImage} alt="" className="ride-card-bg is-active" />
         <div className="ride-card-overlay" />
@@ -49,10 +50,12 @@ export function RideCard({ ride, index = 0 }: { ride: Ride; index?: number }) {
         </div>
         <div className="ride-card-footer">
           <span className="organizer">
-            <span className="organizer-avatar">{ride.organizerName.slice(0, 1)}</span> Organiza{" "}
-            <strong>{ride.organizerName}</strong>
+            <span className="organizer-avatar">{ride.organizerName.slice(0, 1)}</span>
+            <span>
+              Organiza <strong>{ride.organizerName}</strong>
+            </span>
           </span>
-          <Link href={`/salidas/${ride.id}`} className="text-link" aria-label={`Ver ${ride.title}`}>
+          <Link href={`/salidas/${ride.id}`} className="text-link ride-card-arrow" aria-label={`Ver ${ride.title}`}>
             <Icon name="arrowUp" size={18} />
           </Link>
         </div>
