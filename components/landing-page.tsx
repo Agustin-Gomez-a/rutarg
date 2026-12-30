@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { RideCard } from "@/components/ride-card";
+import { HeroScratchReveal } from "@/components/hero-scratch-reveal";
 import { SafetyChecklist } from "@/components/safety-checklist";
 import type { Ride } from "@/lib/demo-data";
 
@@ -30,7 +31,7 @@ export function LandingPage({ rides }: { rides: Ride[] }) {
         <div className="hero-actions"><Link className="button button-red" href="/salidas">Explorar salidas <Icon name="arrow" size={18} /></Link><Link className="hero-secondary" href="/ingresar?modo=registro">Soy parte de la ruta <Icon name="arrowUp" size={15} /></Link></div>
         <div className="hero-note"><span className="avatar-stack"><i>R</i><i>M</i><i>+</i></span><span>Una comunidad abierta, <strong>sin importar tu cilindrada.</strong></span></div>
       </div>
-      <div className="hero-visual"><RoutePreview /><div className="visual-index"><span>01 / 04</span><span>UN CAMINO, MUCHAS HISTORIAS</span></div></div>
+      <div className="hero-visual"><HeroScratchReveal imageSrc="/images/potrerillos.jpg"><RoutePreview /></HeroScratchReveal><div className="visual-index"><span>01 / 04</span><span>UN CAMINO, MUCHAS HISTORIAS</span></div></div>
       <a className="scroll-cue" href="#salidas"><span>DESCUBRÍ TU PRÓXIMA RUTA</span><span className="scroll-line" /></a>
     </section>
 
