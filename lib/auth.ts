@@ -130,6 +130,54 @@ export async function registerUser(input: { username: string; password: string; 
   return { id: user.id, username, name, city, bikeModel };
 }
 
+export async function findOrCreateGoogleUser(input: { sub: string; email: string; name: string }): Promise<PublicUser> {
+  const userId = `google-${input.sub}`;
+  const baseUsername = input.email
+    .split("@")[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9._]/g, "")
+    .slice(0, 18) || "rider";
+  const name = input.name.trim().slice(0, 80) || baseUsername;
+
+  if (process.env.DATABASE_URL) {
+    const sql = getDb();
+    const existing = await sql`SELECT id, username, name, bike_model AS "bikeModel", city FROM users WHERE id = ${userId} LIMIT 1`;
+    if (existing[0]) return existing[0] as unknown as PublicUser;
+
+    const passwordHash = await bcrypt.hash(randomUUID(), 10);
+    let candidateUsername = baseUsername.length >= 3 ? baseUsername : `${baseUsername}123`;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const rows = await sql`
+          INSERT INTO users (id, username, password_hash, name, bike_model, city)
+          VALUES (${userId}, ${candidateUsername}, ${passwordHash}, ${name}, ${null}, ${"Argentina"})
+          RETURNING id, username, name, bike_model AS "bikeModel", city
+        `;
+        if (rows[0]) return rows[0] as unknown as PublicUser;
+      } catch (error) {
+        if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
+          candidateUsername = `${baseUsername.slice(0, 18)}.${Math.floor(100 + Math.random() * 900)}`;
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw new Error("No pudimos crear la cuenta con Google.");
+  }
+
+  if (process.env.NODE_ENV === "production") throw new Error("La autenticación requiere DATABASE_URL en producción.");
+  const users = await localUsers();
+  const existing = users.get(userId);
+  if (existing) {
+    const { passwordHash: _passwordHash, ...publicUser } = existing;
+    return publicUser;
+  }
+  const passwordHash = await bcrypt.hash(randomUUID(), 10);
+  const user: LocalUser = { id: userId, username: baseUsername, passwordHash, name, city: "Argentina", bikeModel: null };
+  users.set(user.id, user);
+  return { id: user.id, username: user.username, name: user.name, city: user.city, bikeModel: user.bikeModel };
+}
+
 export async function getCurrentUser(): Promise<PublicUser | null> {
   const jar = await cookies();
   const userId = verifySessionToken(jar.get(COOKIE_NAME)?.value);
