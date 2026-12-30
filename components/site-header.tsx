@@ -31,6 +31,7 @@ export function SiteHeader() {
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
           <Link href="/salidas" onClick={closeMenu}>Salidas</Link>
           <Link href="/mi-garage/rodar" onClick={closeMenu}>Modo Solo</Link>
+          <Link href="/odometro" onClick={closeMenu}>Odómetro TFT</Link>
           <a href="/#comunidad" onClick={closeMenu}>Comunidad</a>
           <a href="/#seguridad" onClick={closeMenu}>Seguridad</a>
           <a href="/#nosotros" onClick={closeMenu}>La historia</a>
