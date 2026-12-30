@@ -526,11 +526,12 @@ export function LandingPage({ rides }: { rides: Ride[] }) {
             </p>
           </div>
           <div className="footer-links">
+            <Link href="/rutas">Rutas</Link>
             <Link href="/salidas">Salidas</Link>
+            <Link href="/mantenimiento">Mantenimiento</Link>
             <Link href="/odometro">Odómetro TFT</Link>
             <Link href="/mi-garage/rodar">Modo Solo</Link>
             <Link href="/ingresar?modo=registro">Crear cuenta</Link>
-            <a href="#seguridad">Seguridad vial</a>
           </div>
         </div>
         <div className="shell footer-bottom">

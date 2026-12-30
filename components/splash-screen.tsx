@@ -16,8 +16,9 @@ export function SplashScreen() {
       // ignore storage errors
     }
 
-    const exitTimer = setTimeout(() => setPhase("exit"), 1800);
-    const doneTimer = setTimeout(() => setPhase("done"), 2500);
+    // 3s total duration: 2.4s loading + 0.6s smooth exit fade
+    const exitTimer = setTimeout(() => setPhase("exit"), 2400);
+    const doneTimer = setTimeout(() => setPhase("done"), 3000);
     return () => {
       clearTimeout(exitTimer);
       clearTimeout(doneTimer);
@@ -28,74 +29,27 @@ export function SplashScreen() {
 
   return (
     <div
+      className={`viajar-splash ${phase === "exit" ? "is-exiting" : ""}`}
       aria-hidden="true"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        background: "#09090B",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-end",
-        paddingBottom: "3.5rem",
-        opacity: phase === "exit" ? 0 : 1,
-        transform: phase === "exit" ? "scale(1.03)" : "scale(1)",
-        transition: "opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)",
-        pointerEvents: phase === "exit" ? "none" : "auto",
-      }}
     >
       <img
         src="/images/viajar-splash.jpg"
         alt=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          animation: "viajarKenBurns 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards",
-        }}
+        className="viajar-splash-bg"
       />
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(to top, rgba(9,9,11,0.85) 0%, rgba(9,9,11,0.15) 45%, rgba(9,9,11,0.3) 100%)",
-        }}
-      />
-      <div style={{ position: "relative", zIndex: 2, width: "min(320px, 80vw)", textAlign: "center" }}>
-        <div
-          style={{
-            fontSize: "0.75rem",
-            letterSpacing: "0.24em",
-            color: "#E4E4E7",
-            fontWeight: 700,
-            marginBottom: "0.65rem",
-          }}
-        >
-          CARGANDO RUTA…
-        </div>
-        <div style={{ height: "3px", width: "100%", background: "rgba(255,255,255,0.18)", borderRadius: "999px", overflow: "hidden" }}>
-          <div
-            style={{
-              height: "100%",
-              background: "#DC2626",
-              animation: "viajarProgress 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards",
-            }}
-          />
+      <div className="viajar-splash-scrim" />
+
+      <div className="viajar-splash-mobile-logo">
+        <img src="/images/viajar-logo.png" alt="ViajAR" />
+        <span>LA RUTA SE DISFRUTA EN COMPAÑÍA</span>
+      </div>
+
+      <div className="viajar-splash-loader">
+        <div className="viajar-splash-label">CARGANDO RUTA…</div>
+        <div className="viajar-splash-track">
+          <div className="viajar-splash-fill" />
         </div>
       </div>
-      <style>{`
-        @keyframes viajarKenBurns {
-          from { transform: scale(1.06); }
-          to { transform: scale(1); }
-        }
-        @keyframes viajarProgress {
-          from { width: 0%; }
-          to { width: 100%; }
-        }
-      `}</style>
     </div>
   );
 }

@@ -62,6 +62,9 @@ export function SiteHeader() {
           <Icon name={menuOpen ? "close" : "menu"} size={22} />
         </button>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
+          <Link href="/rutas" className={isActive("/rutas") ? "is-active" : ""} onClick={closeMenu}>
+            Rutas
+          </Link>
           <Link href="/salidas" className={isActive("/salidas") ? "is-active" : ""} onClick={closeMenu}>
             Salidas
           </Link>
@@ -71,9 +74,9 @@ export function SiteHeader() {
           <Link href="/odometro" className={isActive("/odometro") ? "is-active" : ""} onClick={closeMenu}>
             Odómetro TFT
           </Link>
-          <a href="/#comunidad" onClick={closeMenu}>Comunidad</a>
-          <a href="/#seguridad" onClick={closeMenu}>Seguridad</a>
-          <a href="/#nosotros" onClick={closeMenu}>La historia</a>
+          <Link href="/mantenimiento" className={isActive("/mantenimiento") ? "is-active" : ""} onClick={closeMenu}>
+            Mantenimiento
+          </Link>
           <div className="nav-actions">
             {user ? (
               <Link className="button button-small header-garage-btn" href="/mi-garage" onClick={closeMenu}>
