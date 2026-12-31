@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const fwdHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
   const fwdProto = request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
   const liveOrigin = fwdHost ? `${fwdProto}://${fwdHost}` : url.origin;
-  const origin = (process.env.NEXT_PUBLIC_APP_URL || liveOrigin).replace(/\/+$/, "");
+  const origin = liveOrigin.replace(/\/+$/, "");
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const clientId = process.env.GOOGLE_CLIENT_ID;
