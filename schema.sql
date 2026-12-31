@@ -66,3 +66,53 @@ CREATE TABLE IF NOT EXISTS live_points (
 );
 
 CREATE INDEX IF NOT EXISTS live_points_session_recorded_idx ON live_points (session_id, recorded_at);
+
+-- ViajAR · Rutas destacadas / Hoja de ruta
+CREATE TABLE IF NOT EXISTS rutas (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  titulo TEXT NOT NULL,
+  provincia TEXT NOT NULL,
+  region TEXT NOT NULL CHECK (region IN ('NOA', 'Cuyo', 'Centro', 'Patagonia', 'Litoral')),
+  km INTEGER NOT NULL CHECK (km > 0),
+  tipo_piso TEXT NOT NULL CHECK (tipo_piso IN ('Asfalto', 'Ripio', 'Mixto')),
+  nota_piso TEXT,
+  mejor_epoca TEXT NOT NULL,
+  estaciones_clave JSONB NOT NULL DEFAULT '[]'::jsonb,
+  senal_celular TEXT NOT NULL CHECK (senal_celular IN ('Buena', 'Intermitente', 'Sin señal en tramos')),
+  dificultad TEXT NOT NULL CHECK (dificultad IN ('Fácil', 'Intermedia', 'Exigente')),
+  punto_encuentro_sugerido TEXT NOT NULL,
+  descripcion_editorial TEXT NOT NULL,
+  imagen_portada TEXT NOT NULL,
+  origen_coordenadas JSONB,
+  destino_coordenadas JSONB,
+  estado TEXT NOT NULL DEFAULT 'publicada' CHECK (estado IN ('publicada', 'pendiente')),
+  created_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS rutas_region_idx ON rutas (region);
+CREATE INDEX IF NOT EXISTS rutas_provincia_idx ON rutas (provincia);
+CREATE INDEX IF NOT EXISTS rutas_estado_idx ON rutas (estado);
+
+-- ViajAR · Motos registradas por usuario (Mi Garage + Odómetro + Mantenimiento)
+CREATE TABLE IF NOT EXISTS user_motorcycles (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  brand TEXT NOT NULL,
+  model TEXT NOT NULL,
+  year INTEGER NOT NULL CHECK (year >= 1950 AND year <= 2030),
+  displacement_cc INTEGER,
+  odometer_km NUMERIC(10,1) NOT NULL DEFAULT 0 CHECK (odometer_km >= 0),
+  service_interval_km INTEGER NOT NULL DEFAULT 4000,
+  next_service_km INTEGER NOT NULL DEFAULT 4000,
+  fuel_tank_l NUMERIC(5,2),
+  consumption_kml NUMERIC(5,2),
+  plate TEXT,
+  notes TEXT,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS user_motorcycles_user_idx ON user_motorcycles (user_id, created_at DESC);

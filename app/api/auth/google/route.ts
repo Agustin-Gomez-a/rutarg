@@ -3,7 +3,11 @@ import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+  const reqUrl = new URL(request.url);
+  const fwdHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const fwdProto = request.headers.get("x-forwarded-proto") || reqUrl.protocol.replace(":", "");
+  const liveOrigin = fwdHost ? `${fwdProto}://${fwdHost}` : reqUrl.origin;
+  const origin = (process.env.NEXT_PUBLIC_APP_URL || liveOrigin).replace(/\/+$/, "");
 
   if (!clientId) {
     return NextResponse.redirect(`${origin}/ingresar?error=google_not_configured`);

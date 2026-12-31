@@ -2,8 +2,9 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Icon } from "@/components/icons";
-import type { Ruta } from "@/data/rutas";
+import { buildGoogleMapsDirectionsUrl, type Ruta } from "@/data/rutas";
 
 const provinces = [
   "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Ciudad Autónoma de Buenos Aires",
@@ -16,6 +17,13 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [ruta, setRuta] = useState<Ruta | undefined>(initialRuta);
+  const [formKey, setFormKey] = useState(initialRuta?.slug ?? "empty");
+
+  function clearPrefill() {
+    setRuta(undefined);
+    setFormKey(`cleared-${Date.now()}`);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,8 +50,8 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
       });
       const data = await response.json();
       if (response.status === 401) {
-        const nextUrl = initialRuta
-          ? `/salidas/nueva?ruta=${encodeURIComponent(initialRuta.slug)}`
+        const nextUrl = ruta
+          ? `/salidas/nueva?ruta=${encodeURIComponent(ruta.slug)}`
           : "/salidas/nueva";
         window.location.href = `/ingresar?next=${encodeURIComponent(nextUrl)}`;
         return;
@@ -59,15 +67,28 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
   }
 
   return (
-    <form className="ride-form" onSubmit={submit}>
-      {initialRuta && (
+    <form className="ride-form" key={formKey} onSubmit={submit}>
+      {ruta && (
         <div className="prefill-banner" role="status">
           <span className="prefill-banner-icon">
             <Icon name="compass" size={16} />
           </span>
-          <div>
-            <strong>Formulario precargado desde la hoja de ruta:</strong>{" "}
-            <span>{initialRuta.titulo}</span>
+          <div className="prefill-banner-text">
+            <strong>Datos precargados desde la hoja de ruta:</strong>{" "}
+            <span>{ruta.titulo}</span>
+            <div className="prefill-banner-actions">
+              <a
+                href={buildGoogleMapsDirectionsUrl(ruta)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ruta-maps-link"
+              >
+                <Icon name="pin" size={13} /> Ver en Google Maps
+              </a>
+              <button type="button" className="prefill-clear-btn" onClick={clearPrefill}>
+                Limpiar
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -80,7 +101,7 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
             required
             minLength={5}
             maxLength={100}
-            defaultValue={initialRuta ? `Salida a ${initialRuta.titulo}` : ""}
+            defaultValue={ruta ? `Salida a ${ruta.titulo}` : ""}
             placeholder="Por ejemplo, amanecer en la montaña"
           />
         </div>
@@ -93,7 +114,7 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
             required
             minLength={2}
             maxLength={60}
-            defaultValue={initialRuta?.provincia ?? ""}
+            defaultValue={ruta?.provincia ?? ""}
             placeholder="Elegí una provincia"
           />
           <datalist id="argentina-provinces">
@@ -110,7 +131,7 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
             required
             minLength={4}
             maxLength={140}
-            defaultValue={initialRuta?.punto_encuentro_sugerido ?? ""}
+            defaultValue={ruta?.punto_encuentro_sugerido ?? ""}
             placeholder="Lugar y localidad"
           />
         </div>
@@ -132,7 +153,7 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
             min={1}
             max={3000}
             step={1}
-            defaultValue={initialRuta?.km ?? ""}
+            defaultValue={ruta?.km ?? ""}
             placeholder="120"
           />
         </div>
@@ -141,7 +162,7 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
           <select
             id="difficulty"
             name="difficulty"
-            defaultValue={initialRuta?.dificultad ?? "Intermedia"}
+            defaultValue={ruta?.dificultad ?? "Intermedia"}
             required
           >
             <option>Fácil</option>
@@ -174,8 +195,8 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
             maxLength={1200}
             rows={5}
             defaultValue={
-              initialRuta
-                ? `${initialRuta.descripcion_editorial}\n\nEstaciones clave: ${initialRuta.estaciones_clave.join(" · ")}.`
+              ruta
+                ? `${ruta.descripcion_editorial}${ruta.nota_piso ? `\n\nNota del camino: ${ruta.nota_piso}` : ""}\n\nEstaciones clave: ${ruta.estaciones_clave.join(" · ")}.`
                 : ""
             }
             placeholder="Ritmo, tipo de camino, paradas y cualquier detalle para llegar preparados."
@@ -188,7 +209,12 @@ export function RideForm({ initialRuta }: { initialRuta?: Ruta }) {
         </p>
       )}
       <div className="ride-form-footer">
-        <p>Revisá que el punto de encuentro y los requisitos queden claros.</p>
+        <p>
+          ¿Buscás inspiración?{" "}
+          <Link href="/rutas" className="ruta-maps-link">
+            Explorar hoja de ruta
+          </Link>
+        </p>
         <button className="button button-red button-shimmer" type="submit" disabled={busy}>
           {busy ? "Publicando…" : "Publicar salida"}
           <Icon name="arrow" size={17} />

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { RideForm } from "@/components/ride-form";
-import { findRutaBySlug } from "@/data/rutas";
 import { getCurrentUser } from "@/lib/auth";
+import { findRutaInDb } from "@/lib/rutas-db";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +14,12 @@ export default async function NewRidePage({
 }) {
   const params = await searchParams;
   const rutaSlug = Array.isArray(params.ruta) ? params.ruta[0] : params.ruta;
-  const initialRuta = findRutaBySlug(rutaSlug);
+  const user = await getCurrentUser();
+  const initialRuta = await findRutaInDb(rutaSlug, user?.id);
   const nextPath = initialRuta
     ? `/salidas/nueva?ruta=${encodeURIComponent(initialRuta.slug)}`
     : "/salidas/nueva";
 
-  const user = await getCurrentUser();
   if (!user) redirect(`/ingresar?next=${encodeURIComponent(nextPath)}`);
 
   return (

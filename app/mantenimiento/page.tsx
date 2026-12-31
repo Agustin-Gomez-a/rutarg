@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { MantenimientoHub } from "@/components/mantenimiento-hub";
+import { getCurrentUser } from "@/lib/auth";
+import { listUserMotorcycles } from "@/lib/motos";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Mantenimiento, limpieza y papeles — ViajAR",
@@ -19,6 +23,9 @@ export default async function MantenimientoPage({
   const allowed: ValidTab[] = ["service", "bitacora", "limpieza", "papeles", "combustible"];
   const initialTab: ValidTab = allowed.includes(raw as ValidTab) ? (raw as ValidTab) : "service";
 
+  const user = await getCurrentUser();
+  const userMotos = user ? await listUserMotorcycles(user.id) : [];
+
   return (
     <main className="page-shell maint-page">
       <header className="rutas-hero">
@@ -31,12 +38,17 @@ export default async function MantenimientoPage({
             Mantenimiento <em>y ruta.</em>
           </h1>
           <p>
-            Todo en un solo lugar: plan de service sincronizado con tu odómetro, historial de gastos, guía de limpieza, vencimientos de papeles y calculadora de nafta.
+            Todo en un solo lugar: plan de service sincronizado con tu odómetro, historial de gastos, guía de limpieza, vencimientos de papeles y calculadora de nafta inteligente.
           </p>
         </div>
       </header>
 
-      <MantenimientoHub initialTab={initialTab} />
+      <MantenimientoHub
+        initialTab={initialTab}
+        isLoggedIn={Boolean(user)}
+        userName={user?.name ?? null}
+        userMotos={userMotos}
+      />
     </main>
   );
 }
